@@ -7,4 +7,4 @@ const diceSchema = new mongoose.Schema({
     timeStamp: { type: Date, default: Date.now }
 })
 
-module.exports = mongoose.model('diceModel', diceSchema)
+module.exports = mongoose.model('Dice', diceSchema)

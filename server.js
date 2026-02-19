@@ -9,8 +9,8 @@ const io = new Server(server)
 
 const port = 3000
 
-const dice = require('./models/dice')
-const messages = require('./models/messages')
+const Dice = require('./models/dice')
+const Message = require('./models/messages')
 // Mongoose
 const connectionMongoDB = require('./db')
 connectionMongoDB()
@@ -21,8 +21,8 @@ app.use(express.static('public'))
 
 app.get('/history', async (req, res) => {
     try {
-      // hittar alla rolls och sorterar dem
-        const diceHistory = await dice.find().sort({ timeStamp: 1 })
+      // Hämtar alla rolls via databasen och sorterar dem kronologiskt
+        const diceHistory = await Dice.find().sort({ timeStamp: 1 })
         return res.status(200).json(diceHistory)
     } catch (error) {
         return res.status(500).json({
@@ -33,8 +33,8 @@ app.get('/history', async (req, res) => {
 
 app.get('/messages', async (req, res) => {
     try {
-      // hittar alla meddelanden och sorterar dem
-        const messagesHistory = await messages.find().sort({ timeStamp: 1 })
+      // Hämtar alla meddelanden och sorterar dem
+        const messagesHistory = await Message.find().sort({ timeStamp: 1 })
         return res.status(200).json(messagesHistory)
     } catch (error) {
         return res.status(500).json({
@@ -49,7 +49,7 @@ io.on('connection', (socket) => {
     socket.on('rollDice', async (roll) => {
         try {
           // lagrar och sorterar rolls
-            const previousRoll = await dice
+            const previousRoll = await Dice
                 .findOne({ name: roll.name })
                 .sort({ timeStamp: -1 })
             // summerar rolls
@@ -62,13 +62,14 @@ io.on('connection', (socket) => {
             }
             playerSum += roll.diceRoll
 
-            const loggedRoll = new dice({
+            const loggedRoll = new Dice({
                 name: roll.name,
                 diceRoll: roll.diceRoll,
                 total: playerSum
             })
             await loggedRoll.save()
 
+            // skickar roll till alla klienter
             io.emit(
                 'newRoll',
                 roll.name + ': Rolled ' + roll.diceRoll + '. Total: ' + playerSum
@@ -83,7 +84,7 @@ io.on('connection', (socket) => {
         try {
             io.emit('newMessage', { name: data.name, message: data.message })
 
-            const loggedMessage = new messages({
+            const loggedMessage = new Message({
                 message: data.message,
                 name: data.name
             })

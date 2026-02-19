@@ -6,4 +6,4 @@ const messagesSchema = new mongoose.Schema({
     timeStamp: { type: Date, default: Date.now }
 })
 
-module.exports = mongoose.model('messages', messagesSchema)
+module.exports = mongoose.model('Message', messagesSchema)

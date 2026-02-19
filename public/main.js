@@ -17,32 +17,38 @@ const form = document.getElementById('form')
 // övrigt
 const usernameInput = document.getElementById('nameInput')
 
+// starta spel funktion
 function gameStarts() {
+  // kollar om användarnamn finns
     if (usernameInput.value === '') {
         alert('Please enter a username to begin')
     } else {
+      // visar spelet
         gameScreen.style.display = 'flex'
         homeScreen.style.display = 'none'
     }
 }
 
+// funktion för att generera kast
 function rollDice() {
     let randomDice = Math.floor(Math.random() * 6 + 1)
-
+    // skickar kast till server
     socket.emit('rollDice', {
         name: usernameInput.value,
         diceRoll: randomDice
     })
 }
-
+// Lyssnar efter kast från server
 socket.on('newRoll', (data) => {
     let rollLi = document.createElement('li')
     rollLi.textContent = data
 
     diceRollsUl.appendChild(rollLi)
+    // automatisk scroll
     diceRollsUl.scrollTop = diceRollsUl.scrollHeight
 })
 
+// Lyssnar efter submit från form
 form.addEventListener('submit', function (event) {
     event.preventDefault()
 
@@ -54,7 +60,7 @@ form.addEventListener('submit', function (event) {
         messageInput.value = ''
     }
 })
-
+// Lyssnar efter meddelanden från server
 socket.on('newMessage', (data) => {
     let messageLi = document.createElement('li')
     messageLi.textContent = data.name + ': ' + data.message
@@ -62,5 +68,6 @@ socket.on('newMessage', (data) => {
     messageBoxUl.scrollTop = messageBoxUl.scrollHeight
 })
 
+// event listeners för knappar
 rollDiceBtn.addEventListener('click', rollDice)
 startGameBtn.addEventListener('click', gameStarts)
