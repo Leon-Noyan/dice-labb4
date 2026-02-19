@@ -14,7 +14,7 @@ const sendBtn = document.getElementById('send-btn')
 const messageBoxUl = document.getElementById('message-box-ul')
 const form = document.getElementById('form')
 
-// övrig
+// övrigt
 const usernameInput = document.getElementById('nameInput')
 
 function gameStarts() {
